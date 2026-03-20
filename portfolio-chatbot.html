@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Arts Portfolio – Student Helper</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #16213e;
+      --border: #2a2a4a;
+      --accent: #7c6aff;
+      --accent2: #a78bfa;
+      --accent-glow: rgba(124,106,255,0.25);
+      --user-bubble: #312b6e;
+      --bot-bubble: #1e1e38;
+      --text: #e2e2f0;
+      --text-muted: #8888aa;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --radius: 18px;
+      --radius-sm: 10px;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+    }
+    .bot-avatar {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--accent), #5b4fcf);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .header-info h1 { font-size: 17px; font-weight: 700; }
+    .header-info p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .status-dot {
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 5px;
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    /* ── Layout ── */
+    .main-wrap {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 270px;
+      flex-shrink: 0;
+      background: var(--surface2);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sidebar h2 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--text-muted);
+      padding: 4px 4px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .topic-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.35;
+    }
+    .topic-btn:hover, .topic-btn.active {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: var(--accent2);
+    }
+    .topic-btn .icon { font-size: 16px; flex-shrink: 0; }
+
+    /* ── Chat area ── */
+    .chat-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+    .messages::-webkit-scrollbar { width: 6px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Message bubbles ── */
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      max-width: 82%;
+      animation: fadeUp .25s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .msg-row.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .msg-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .msg-avatar.bot-av {
+      background: linear-gradient(135deg, var(--accent), #5b4fcf);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .msg-avatar.user-av { background: #2d2d55; }
+    .bubble {
+      padding: 11px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 100%;
+    }
+    .msg-row.bot  .bubble { background: var(--bot-bubble); border-bottom-left-radius: 4px; }
+    .msg-row.user .bubble { background: var(--user-bubble); border-bottom-right-radius: 4px; color: #ddd8ff; }
+
+    .bubble h3 {
+      font-size: 14px;
+      color: var(--accent2);
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+    .bubble h3:first-child { margin-top: 0; }
+    .bubble ul { padding-left: 18px; margin: 6px 0; }
+    .bubble li { margin-bottom: 4px; }
+    .bubble code {
+      background: rgba(255,255,255,0.08);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 13px;
+      color: #c4b5fd;
+    }
+    .bubble .tag {
+      display: inline-block;
+      background: rgba(124,106,255,0.2);
+      border: 1px solid rgba(124,106,255,0.4);
+      color: var(--accent2);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin: 2px 2px 0 0;
+    }
+    .bubble .chip-row { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all .2s;
+      color: var(--text-muted);
+    }
+    .chip:hover { background: var(--accent-glow); border-color: var(--accent); color: var(--accent2); }
+
+    /* Points badges */
+    .pts-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #4c1d95, #7c3aed);
+      color: #e9d5ff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 20px;
+      margin-left: 6px;
+    }
+    .check-item {
+      padding: 5px 0;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .check-icon { color: var(--green); flex-shrink: 0; margin-top: 1px; }
+    .warn-icon  { color: var(--yellow); flex-shrink: 0; margin-top: 1px; }
+
+    /* typing indicator */
+    .typing-bubble {
+      display: flex; gap: 5px; align-items: center;
+      padding: 13px 18px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: .5; animation: blink 1.2s infinite; }
+    .dot:nth-child(2) { animation-delay: .2s; }
+    .dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%,80%,100%{opacity:.3} 40%{opacity:1} }
+
+    /* ── Input area ── */
+    .input-area {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+    textarea {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      padding: 11px 16px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      min-height: 46px;
+      max-height: 120px;
+      line-height: 1.5;
+      transition: border-color .2s;
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+    textarea::placeholder { color: var(--text-muted); }
+    .send-btn {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #5b4fcf);
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .15s, box-shadow .15s;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { transform: scale(1.07); box-shadow: 0 0 16px var(--accent-glow); }
+    .send-btn:active { transform: scale(.95); }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="bot-avatar">🎨</div>
+  <div class="header-info">
+    <h1>Digital Arts Portfolio Helper</h1>
+    <p><span class="status-dot"></span>Here to help with your portfolio guide &amp; rubric</p>
+  </div>
+</header>
+
+<div class="main-wrap">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <h2>Quick Topics</h2>
+    <button class="topic-btn" onclick="askTopic('folder')"><span class="icon">📁</span>Folder Setup</button>
+    <button class="topic-btn" onclick="askTopic('dreamweaver')"><span class="icon">🖥️</span>Opening in Dreamweaver</button>
+    <button class="topic-btn" onclick="askTopic('colors')"><span class="icon">🎨</span>Changing Colors &amp; Fonts</button>
+    <button class="topic-btn" onclick="askTopic('particles')"><span class="icon">✨</span>Particle Background</button>
+    <button class="topic-btn" onclick="askTopic('personal')"><span class="icon">👤</span>Personal Info</button>
+    <button class="topic-btn" onclick="askTopic('gallery')"><span class="icon">🖼️</span>Gallery / Projects</button>
+    <button class="topic-btn" onclick="askTopic('lightbox')"><span class="icon">🔍</span>Lightbox</button>
+    <button class="topic-btn" onclick="askTopic('beforeafter')"><span class="icon">↔️</span>Before &amp; After</button>
+    <button class="topic-btn" onclick="askTopic('aos')"><span class="icon">🌀</span>Scroll Animations (AOS)</button>
+    <button class="topic-btn" onclick="askTopic('publish')"><span class="icon">🚀</span>Publishing</button>
+    <button class="topic-btn" onclick="askTopic('rubric')"><span class="icon">📋</span>Full Rubric Overview</button>
+    <button class="topic-btn" onclick="askTopic('content_req')"><span class="icon">✅</span>Content Requirements</button>
+    <button class="topic-btn" onclick="askTopic('design_req')"><span class="icon">🎭</span>Design Requirements</button>
+    <button class="topic-btn" onclick="askTopic('function_req')"><span class="icon">⚙️</span>Functionality Requirements</button>
+    <button class="topic-btn" onclick="askTopic('checklist')"><span class="icon">📝</span>Final Checklist</button>
+  </aside>
+
+  <!-- ── CHAT ── -->
+  <div class="chat-wrap">
+    <div class="messages" id="messages"></div>
+
+    <div class="input-area">
+      <textarea id="userInput" placeholder="Ask a question about your portfolio project…" rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" onclick="sendMessage()" title="Send">➤</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ════════════════════════════════════════════════
+   KNOWLEDGE BASE
+   ════════════════════════════════════════════════ */
+const KB = {
+
+  greeting: {
+    patterns: [/^(hi|hello|hey|howdy|sup|what'?s up|good (morning|afternoon|evening))/i],
+    response: () => `
+<h3>👋 Hey there!</h3>
+I'm your Digital Arts Portfolio Helper. I know everything about the <strong>portfolio guide</strong> and the <strong>rubric</strong>, so fire away!
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('checklist')">📝 Final Checklist</span>
+  <span class="chip" onclick="askTopic('rubric')">📋 See the Rubric</span>
+  <span class="chip" onclick="askTopic('gallery')">🖼️ Gallery Help</span>
+  <span class="chip" onclick="askTopic('publish')">🚀 Publishing</span>
+</div>`
+  },
+
+  folder: {
+    patterns: [/folder|organiz|file.?struct|set.?up|rename.*image|images.*folder|before.*dreamweaver/i],
+    response: () => `
+<h3>📁 Before You Begin — Folder Setup</h3>
+Good folder structure prevents broken images and missing files. Follow these three steps before opening Dreamweaver:
+
+<ul>
+  <li><strong>Step 1 — Create your Portfolio Folder.</strong> Make a dedicated folder (e.g. <code>my-portfolio</code>) somewhere easy to find.</li>
+  <li><strong>Step 2 — Gather & rename your images.</strong> Put all images inside an <code>images/</code> subfolder inside your portfolio folder. Rename files to simple, lowercase names with no spaces (e.g. <code>project1.jpg</code>).</li>
+  <li><strong>Step 3 — Saving.</strong> Always save your <code>portfolio-template.html</code> file inside that same portfolio folder — not outside it.</li>
+</ul>
+
+When you're done, your folder should look like:
+<code>my-portfolio/</code><br>
+&nbsp;&nbsp;<code>portfolio-template.html</code><br>
+&nbsp;&nbsp;<code>images/</code> → all your image files here
+
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('dreamweaver')">Next: Open in Dreamweaver</span>
+  <span class="chip" onclick="askTopic('gallery')">Adding Images to Gallery</span>
+</div>`
+  },
+
+  dreamweaver: {
+    patterns: [/dreamweaver|open.*template|dw |edit.*file|code.*side/i],
+    response: () => `
+<h3>🖥️ Opening Your Template in Dreamweaver (Step 1)</h3>
+<ul>
+  <li>Open Adobe Dreamweaver.</li>
+  <li>Go to <strong>File → Open</strong> and navigate to your <code>portfolio-template.html</code> file.</li>
+  <li>Dreamweaver shows your <strong>code on the left</strong> and a <strong>live preview on the right</strong>.</li>
+  <li>Use <strong>Ctrl+F</strong> (Windows) or <strong>Cmd+F</strong> (Mac) to search for any text and jump straight to it.</li>
+  <li>Every place you need to make a change is marked with a <strong>✏️</strong> symbol in the code comments — search for <code>✏️</code> to navigate from edit to edit.</li>
+</ul>
+
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('colors')">Step 2: Colors & Fonts</span>
+  <span class="chip" onclick="askTopic('personal')">Step 3: Personal Info</span>
+</div>`
+  },
+
+  colors: {
+    patterns: [/color|font|hex|coolors|palette|serif|sans.?serif|heading.*font|body.*font|google.*font|--font|change.*style/i],
+    response: () => `
+<h3>🎨 Step 2 — Customize Colors & Fonts</h3>
+
+<h3>Changing Colors</h3>
+<ul>
+  <li>In Dreamweaver, press <strong>Ctrl+F</strong> and search for <code>STEP 1: CUSTOMIZE YOUR COLORS</code>.</li>
+  <li>You'll find CSS variables — replace the <strong>hex codes</strong> (like <code>#7c6aff</code>) with any color you want.</li>
+  <li>Changing these variables updates your <em>entire portfolio instantly</em>.</li>
+</ul>
+Helpful color tools: <code>coolors.co</code> · <code>htmlcolorcodes.com</code> · <code>color.adobe.com</code>
+
+<h3>Changing Fonts</h3>
+Your template uses <strong>two Google Fonts</strong> — one for headings (<code>--font-heading</code>) and one for body text (<code>--font-body</code>). To change them, update both the Google Fonts <code>&lt;link&gt;</code> at the top of the file and the two CSS variables.
+Browse fonts at <code>fonts.google.com</code>.
+
+<strong>Rubric note:</strong> The rubric requires one <em>serif or display</em> font for headings and one <em>sans-serif</em> font for body text. <span class="tag">Design Req</span>
+
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('particles')">Particle Background</span>
+  <span class="chip" onclick="askTopic('design_req')">Design Requirements</span>
+</div>`
+  },
+
+  particles: {
+    patterns: [/particle|hero.*background|background.*particle|particleStyle|stars|galaxy|snow|bubbles/i],
+    response: () => `
+<h3>✨ Particle Background</h3>
+Your portfolio hero section has a built-in animated particle background. To change its style:
+<ul>
+  <li>Press <strong>Ctrl+F</strong> and search for <code>particleStyle</code>.</li>
+  <li>You'll find a line like: <code>particleStyle: 'stars'</code></li>
+  <li>Replace <code>'stars'</code> with one of the available options below.</li>
+</ul>
+Available particle styles:
+<div class="chip-row">
+  <span class="tag">stars</span><span class="tag">galaxy</span><span class="tag">snow</span>
+  <span class="tag">bubbles</span><span class="tag">geometric</span><span class="tag">fireflies</span>
+  <span class="tag">none (turns it off)</span>
+</div>
+
+<strong>Rubric note:</strong> The particle style and/or its preset settings <strong>must be changed from the default.</strong> Just switching to a different style word counts! <span class="tag">Design Req</span>`
+  },
+
+  personal: {
+    patterns: [/personal|my name|about me|bio|email|name.*field|logo.*name|footer|navigation|nav.*logo|pencil|✏️/i],
+    response: () => `
+<h3>👤 Step 3 — Add Your Personal Information</h3>
+Every edit you need to make is marked with a <strong>✏️</strong> in the code. Use <strong>Ctrl+F → search ✏️</strong> to jump from one to the next.
+
+<h3>Changes to make (in order):</h3>
+<ul>
+  <li>🔤 <strong>Navigation logo</strong> — your name in the top-left nav bar</li>
+  <li>🦸 <strong>Hero heading</strong> — the large name displayed in the hero section</li>
+  <li>✉️ <strong>Email address</strong> — replace the placeholder with your <strong>school email</strong></li>
+  <li>📝 <strong>About Me bio</strong> — replace <em>both</em> placeholder paragraphs with a real, personalized bio</li>
+  <li>🔧 <strong>Tool/software tags</strong> — update to reflect tools you actually use (e.g. "Photoshop", "Procreate")</li>
+  <li>©️ <strong>Footer copyright</strong> — update with your name</li>
+</ul>
+
+<strong>Rubric note:</strong> All text must be grammatically correct with accurate punctuation. <span class="tag">Content Req</span>
+
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('gallery')">Step 4: Add Gallery Projects</span>
+</div>`
+  },
+
+  gallery: {
+    patterns: [/gallery|project.*card|swiper|slide|carousel|landscape|portrait|aspect.*ratio|--gallery-ratio|data-category|data-title|data-desc|slide-info|lightbox.*setup|add.*project|new.*slide/i],
+    response: () => `
+<h3>🖼️ Step 4 — Adding Your Projects to the Gallery</h3>
+Your portfolio has <strong>two galleries</strong>: Gallery 1 (landscape) and Gallery 2 (portrait).
+
+<h3>Setting the Image Shape</h3>
+Search for <code>--gallery-ratio</code> to find the aspect ratio setting. Set it once and all cards snap to that shape.
+
+<h3>Adding Your Images</h3>
+<ul>
+  <li>Put all images in your <code>images/</code> subfolder first.</li>
+  <li>In each project card, update the <code>src</code> to <code>images/your-filename.jpg</code>.</li>
+</ul>
+
+<h3>Editing a Project Card — 4 things to update:</h3>
+<ul>
+  <li><code>data-category</code> — the medium or software (e.g. <code>"Photoshop"</code>)</li>
+  <li><code>data-title</code> — the title of the work</li>
+  <li><code>data-desc</code> — a brief description of the work</li>
+  <li><strong>slide-info section</strong> — the visible label, <code>h3</code> title, and description must <strong>match</strong> the data attributes above</li>
+</ul>
+
+<h3>Adding More Projects</h3>
+Copy the entire <code>&lt;div class="swiper-slide"&gt;...&lt;/div&gt;</code> block and paste it right after the last project card in the gallery. Then update the image, category, title, and description.
+<ul>
+  <li>For Gallery 1 (landscape): search <code>id="gallery-landscape"</code></li>
+  <li>For Gallery 2 (portrait): search <code>id="gallery-portrait"</code></li>
+</ul>
+
+<strong>Rubric note:</strong> You need <strong>at least 4 landscape</strong> works and <strong>at least 4 portrait</strong> works. <span class="tag">Content Req</span>
+
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('lightbox')">Lightbox Info</span>
+  <span class="chip" onclick="askTopic('beforeafter')">Step 5: Before & After</span>
+  <span class="chip" onclick="askTopic('content_req')">Content Requirements</span>
+</div>`
+  },
+
+  lightbox: {
+    patterns: [/lightbox|full.?screen.*image|click.*image|popup.*image|image.*popup|overlay|navigate.*project/i],
+    response: () => `
+<h3>🔍 The Lightbox</h3>
+Great news — <strong>the lightbox requires zero setup!</strong> It works automatically for both galleries.
+
+When a visitor clicks any project image:
+<ul>
+  <li>The page background fades to black</li>
+  <li>The image is displayed full-screen with its <strong>title and description</strong></li>
+  <li>← → arrow buttons let you navigate between all projects without closing</li>
+  <li>Keyboard support — arrow keys to navigate, <strong>Escape</strong> to close</li>
+  <li>Click anywhere on the dimmed background to close</li>
+</ul>
+
+The lightbox pulls its info from your <code>data-title</code> and <code>data-desc</code> attributes — so make sure those are filled in accurately! <span class="tag">Functionality Req</span>`
+  },
+
+  beforeafter: {
+    patterns: [/before.?after|ba|comparison|wipe|flip|hover.*effect|effect.*pick|baEffect|baProjects|tab.*button|effects.?picker|orientation|landscape.*portrait.*ba/i],
+    response: () => `
+<h3>↔️ Step 5 — Before & After Section</h3>
+
+<h3>Step 5A — Choose Your Effect</h3>
+Open <code>effects-picker.html</code> in your browser first — it shows all four effects playing live so you can pick before committing. Then search for <code>baEffect</code> in your template and replace the value with your chosen effect word.
+
+Available effects: <span class="tag">slider</span> <span class="tag">wipe</span> <span class="tag">hover</span> <span class="tag">flip</span>
+
+<h3>Step 5B — Image Orientation</h3>
+Each project can have its own aspect ratio. Set the orientation per project so landscape and portrait images both look correct.
+
+<h3>Step 5C — Link Your Images</h3>
+<ul>
+  <li>All images must be in your <code>images/</code> subfolder.</li>
+  <li>Search for <code>baProjects</code> and replace only the filename part after <code>images/</code>.</li>
+  <li>Keep the <code>images/</code> prefix exactly as-is.</li>
+  <li>Add a caption for each project describing the transformation.</li>
+</ul>
+
+<h3>Step 5D — Update the Tab Buttons</h3>
+Search for the <code>ba-project-tabs</code> section and update each button's text to match your actual project names.
+
+<strong>Rubric note:</strong> You need <strong>at least 4 before/after comparisons</strong>, and the interactive feature must function correctly. <span class="tag">Content Req</span> <span class="tag">Functionality Req</span>
+
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('aos')">Step 6: Scroll Animations</span>
+</div>`
+  },
+
+  aos: {
+    patterns: [/aos|animate.*scroll|scroll.*animat|data-aos|effect.*name|fade|zoom.*in|slide.*up|duration|delay|offset|27.*effect/i],
+    response: () => `
+<h3>🌀 Step 6 — Scroll Animations (AOS)</h3>
+AOS (Animate On Scroll) makes elements animate into view as visitors scroll. You apply effects with a single HTML attribute.
+
+<h3>How to apply an animation:</h3>
+Add <code>data-aos="effect-name"</code> to any element. Example:
+<code>&lt;div data-aos="fade-up"&gt;</code>
+
+<h3>Popular effects (27 total):</h3>
+<div class="chip-row">
+  <span class="tag">fade-up</span><span class="tag">fade-down</span><span class="tag">fade-left</span>
+  <span class="tag">fade-right</span><span class="tag">zoom-in</span><span class="tag">zoom-out</span>
+  <span class="tag">flip-left</span><span class="tag">flip-right</span><span class="tag">slide-up</span>
+</div>
+Preview all 27 effects at: <code>michalsnik.github.io/aos</code>
+
+<h3>Optional timing controls:</h3>
+<ul>
+  <li><code>data-aos-duration="1000"</code> — how long the animation plays (ms). Default: 800</li>
+  <li><code>data-aos-delay="200"</code> — delay before starting (try 0, 100, 200, 400)</li>
+  <li><code>data-aos-offset="150"</code> — pixels from the bottom before triggering</li>
+</ul>
+
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('publish')">Step 7: Publishing</span>
+</div>`
+  },
+
+  publish: {
+    patterns: [/publish|netlify|github.*page|google.*site|host|live.*url|deploy|public|accessible|before.*publish|checklist.*publish/i],
+    response: () => `
+<h3>🚀 Step 7 — Publishing Your Portfolio</h3>
+
+<h3>Before You Publish — Checklist:</h3>
+<div class="check-item"><span class="check-icon">✅</span><span>HTML file is named <code>portfolio-template.html</code> (or rename to <code>index.html</code>)</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>All images are inside the <code>images/</code> subfolder</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Name, bio, email, and all ✏️ sections are updated</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Open in browser — verify everything looks correct</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>All images load (no broken image placeholders)</span></div>
+
+<h3>Publishing via Netlify Drop (easiest):</h3>
+<ul>
+  <li>Go to <strong>netlify.com/drop</strong></li>
+  <li>Drag and drop your <em>entire portfolio folder</em> onto the page</li>
+  <li>Get a live URL in about <strong>10 seconds</strong> — no account needed!</li>
+</ul>
+
+<h3>Customizing your Netlify URL:</h3>
+With a free Netlify account, go to <strong>Site Settings → Site Details → Change site name</strong> to get a personal URL like <code>firstname-lastname-portfolio.netlify.app</code>.
+
+Other approved hosts: <strong>GitHub Pages</strong>, <strong>Google Sites</strong>
+
+<strong>Rubric note:</strong> Your site must be <strong>publicly accessible</strong> via an approved host. <span class="tag">Functionality Req</span>`
+  },
+
+  rubric: {
+    patterns: [/rubric|total.*point|how.*grade|score|point.*break|how.*scored|grading|100.*point|what.*graded/i],
+    response: () => `
+<h3>📋 Rubric Overview — 100 Points Total</h3>
+The rubric has three categories. Click each for details:
+
+<h3>📝 Content <span class="pts-badge">~40 pts</span></h3>
+<ul>
+  <li>At least 4 landscape works in Gallery 1</li>
+  <li>At least 4 portrait works in Gallery 2</li>
+  <li>At least 4 before/after comparisons</li>
+  <li>All text fields updated & personalized (name, email, bio, tags)</li>
+  <li>All project data-attributes + slide-info filled in correctly</li>
+  <li>Grammar & punctuation are correct</li>
+</ul>
+
+<h3>🎨 Design <span class="pts-badge">~30 pts</span></h3>
+<ul>
+  <li>Visual personalization — not a copy of the example site</li>
+  <li>Cohesive color & style throughout</li>
+  <li>Custom Google Font pair (serif/display + sans-serif)</li>
+  <li>Particle background customized from the default</li>
+</ul>
+
+<h3>⚙️ Functionality <span class="pts-badge">~30 pts</span></h3>
+<ul>
+  <li>Portfolio is published & publicly accessible</li>
+  <li>Both gallery carousels scroll/loop and lightbox works</li>
+  <li>Before & After interactive feature works correctly</li>
+  <li>All data-tags and slide-info are accurate & functional</li>
+</ul>
+
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('content_req')">Content Details</span>
+  <span class="chip" onclick="askTopic('design_req')">Design Details</span>
+  <span class="chip" onclick="askTopic('function_req')">Functionality Details</span>
+</div>`
+  },
+
+  content_req: {
+    patterns: [/content.*require|how many.*work|minimum.*work|4.*landscape|4.*portrait|4.*before|landscape.*require|portrait.*require|text.*field|all.*field|data-category|data-title|data-desc|grammar|punctuation/i],
+    response: () => `
+<h3>✅ Content Requirements</h3>
+
+<h3>Quantity of Works:</h3>
+<div class="check-item"><span class="warn-icon">🖼️</span><span>Minimum <strong>4 landscape</strong> works in Gallery One</span></div>
+<div class="check-item"><span class="warn-icon">🖼️</span><span>Minimum <strong>4 portrait</strong> works in Gallery Two</span></div>
+<div class="check-item"><span class="warn-icon">↔️</span><span>Minimum <strong>4 before/after</strong> project comparisons</span></div>
+
+<h3>Text Personalization:</h3>
+<div class="check-item"><span class="check-icon">✅</span><span>Update all name fields: navigation logo, hero heading, footer copyright</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Replace placeholder email with your <strong>school email</strong></span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Write a personalized <strong>About Me bio</strong> (replace <em>both</em> placeholder paragraphs)</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Update tool/software tags to reflect tools <em>you actually use</em></span></div>
+
+<h3>Every displayed work must have:</h3>
+<div class="check-item"><span class="check-icon">✅</span><span><code>data-category</code> — medium or software used (e.g. "Photoshop")</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span><code>data-title</code> — title of the work</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span><code>data-desc</code> — brief description</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span><strong>slide-info section</strong> (visible label, h3 title, description) must match the data attributes</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Before/after tab labels and captions personalized</span></div>
+
+<h3>Grammar & Punctuation:</h3>
+All written text must be grammatically correct with accurate punctuation.`
+  },
+
+  design_req: {
+    patterns: [/design.*require|originality|visual.*personal|cohes|consistent.*color|color.*consistent|font.*require|particle.*require|replica|copy.*example|example.*site/i],
+    response: () => `
+<h3>🎭 Design Requirements</h3>
+
+<div class="check-item"><span class="warn-icon">🎨</span><span><strong>Originality</strong> — your portfolio must show visual personalization and must <em>not</em> be an exact replica of the example website. Change colors, fonts, layout touches, etc.</span></div>
+
+<div class="check-item"><span class="warn-icon">🖌️</span><span><strong>Color & Style Consistency</strong> — colors and visual styles must be cohesive and consistent throughout <em>all sections</em> of the site. Use your CSS color variables to keep everything synced.</span></div>
+
+<div class="check-item"><span class="warn-icon">🔡</span><span><strong>Font Personalization</strong> — select and apply a personalized font pair from Google Fonts:
+  <ul>
+    <li>One <strong>serif or display</strong> font for headings (<code>--font-heading</code>)</li>
+    <li>One <strong>sans-serif</strong> font for body text (<code>--font-body</code>)</li>
+    <li>Update both the Google Fonts <code>&lt;link&gt;</code> and the two CSS variables</li>
+  </ul>
+</span></div>
+
+<div class="check-item"><span class="warn-icon">✨</span><span><strong>Particle Customization</strong> — the particle background style and/or preset settings must be changed from the default <code>'stars'</code>. Any of the other options count.</span></div>
+
+Browse fonts: <code>fonts.google.com</code>`
+  },
+
+  function_req: {
+    patterns: [/function.*require|feature.*work|publish.*require|accessible.*require|gallery.*work|carouse|loop|swiper.*work|before.*after.*work|data.*tag.*work|tag.*accurate/i],
+    response: () => `
+<h3>⚙️ Functionality Requirements</h3>
+
+<div class="check-item"><span class="warn-icon">🌐</span><span><strong>Published & Accessible</strong> — the completed portfolio must be publicly accessible via GitHub Pages, Google Sites, or another approved free web hosting service. Submit the live URL.</span></div>
+
+<div class="check-item"><span class="warn-icon">🖼️</span><span><strong>Galleries</strong> — both gallery carousels must scroll and loop correctly. Clicking any card must open the lightbox with the <strong>correct image and information</strong>.</span></div>
+
+<div class="check-item"><span class="warn-icon">↔️</span><span><strong>Before & After</strong> — all projects must display correctly and the interactive comparison feature (slider, wipe, hover, or flip) must function as intended.</span></div>
+
+<div class="check-item"><span class="warn-icon">🏷️</span><span><strong>Data tags</strong> (<code>data-category</code>, <code>data-title</code>, <code>data-desc</code>) and <code>slide-info</code> sections must be accurate and functional throughout both galleries.</span></div>`
+  },
+
+  checklist: {
+    patterns: [/checklist|final.*check|ready.*submit|submit|turn.*in|before.*turn|what.*need.*done|complete.*list|am.*done|finish/i],
+    response: () => `
+<h3>📝 Final Submission Checklist</h3>
+
+<h3>Files & Folder</h3>
+<div class="check-item"><span class="check-icon">✅</span><span>Portfolio folder has: <code>portfolio-template.html</code> + <code>images/</code> subfolder</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>All images are inside the <code>images/</code> subfolder</span></div>
+
+<h3>Content</h3>
+<div class="check-item"><span class="check-icon">✅</span><span>At least <strong>4 landscape</strong> works in Gallery 1</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>At least <strong>4 portrait</strong> works in Gallery 2</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>At least <strong>4 before/after</strong> comparisons</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Name, email, bio, and tool tags all updated</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>All <code>data-category</code>, <code>data-title</code>, <code>data-desc</code>, and slide-info filled in and matching</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Grammar and punctuation are correct</span></div>
+
+<h3>Design</h3>
+<div class="check-item"><span class="check-icon">✅</span><span>Colors changed — not a copy of the example site</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Custom Google Font pair applied (1 serif/display + 1 sans-serif)</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Particle background changed from default <code>'stars'</code></span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Style is cohesive throughout all sections</span></div>
+
+<h3>Functionality</h3>
+<div class="check-item"><span class="check-icon">✅</span><span>Open the file in browser — everything looks correct, no broken images</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Both gallery carousels scroll, loop, and lightbox works</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Before & After section works with your chosen effect</span></div>
+<div class="check-item"><span class="check-icon">✅</span><span>Site is published and the live URL is accessible</span></div>
+
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('publish')">How to Publish</span>
+  <span class="chip" onclick="askTopic('rubric')">Full Rubric</span>
+</div>`
+  },
+
+  gallery_animation: {
+    patterns: [/gallery.*animat|swiper.*effect|coverflow|cube|fade|slide.*gallery|loop.*gallery|autoplay/i],
+    response: () => `
+<h3>🎠 Gallery Animation Effect</h3>
+Scroll down in your code to the JavaScript section and find the gallery configuration. Replace <code>'coverflow'</code> with any of these options:
+<div class="chip-row">
+  <span class="tag">coverflow</span><span class="tag">slide</span><span class="tag">fade</span>
+  <span class="tag">cube</span><span class="tag">flip</span><span class="tag">creative</span>
+</div>
+Preview all 6 styles live at: <code>swiperjs.com/demos</code>
+
+<h3>Renaming Gallery Headings</h3>
+To rename the section titles above each gallery, search for <code>Gallery 1: Landscape Work</code> and <code>Gallery 2: Portrait Work</code> and replace with your own titles (e.g. "Photography Projects" or "Illustration Work").`
+  },
+
+  help: {
+    patterns: [/help|what can (you|i)|what do you know|topics|menu|options|question.*ask/i],
+    response: () => `
+<h3>🤖 What I Can Help With</h3>
+I know everything about your Digital Arts Portfolio project! Here's what you can ask me:
+
+<h3>📖 Guide Steps</h3>
+<ul>
+  <li>Folder setup before opening Dreamweaver</li>
+  <li>Opening the template in Dreamweaver</li>
+  <li>Changing colors, fonts, and the particle background</li>
+  <li>Adding your personal info, name, bio, and email</li>
+  <li>Setting up the gallery and adding project cards</li>
+  <li>The Before & After section and choosing an effect</li>
+  <li>Scroll animations (AOS)</li>
+  <li>Publishing with Netlify, GitHub Pages, or Google Sites</li>
+</ul>
+
+<h3>📋 Rubric & Grading</h3>
+<ul>
+  <li>Content requirements (how many works you need)</li>
+  <li>Design requirements (fonts, colors, originality)</li>
+  <li>Functionality requirements (what must work)</li>
+  <li>Final submission checklist</li>
+</ul>
+
+Just type your question naturally — or click a topic in the sidebar!`
+  }
+};
+
+/* ════════════════════════════════════════════════
+   MATCHING ENGINE
+   ════════════════════════════════════════════════ */
+function findResponse(text) {
+  const lower = text.toLowerCase().trim();
+
+  // Check greeting first
+  if (KB.greeting.patterns.some(p => p.test(lower))) return KB.greeting.response();
+
+  // Score each KB entry
+  let best = null, bestScore = 0;
+  for (const [key, entry] of Object.entries(KB)) {
+    if (!entry.patterns) continue;
+    for (const pattern of entry.patterns) {
+      if (pattern.test(text)) {
+        const score = pattern.source.length;
+        if (score > bestScore) { bestScore = score; best = entry; }
+      }
+    }
+  }
+  if (best) return best.response();
+
+  // Keyword fallback
+  const keywordMap = {
+    folder: ['folder','file','organize','image','setup','structure'],
+    dreamweaver: ['dreamweaver','dw','open','edit','ctrl','cmd'],
+    colors: ['color','colour','hex','palette','coolors','hue'],
+    fonts: ['font','serif','sans','google fonts','heading','body'],
+    particles: ['particle','hero','background','stars'],
+    personal: ['name','email','bio','about','logo','personal'],
+    gallery: ['gallery','project','card','slide','swiper','landscape','portrait'],
+    lightbox: ['lightbox','full screen','popup','overlay'],
+    beforeafter: ['before','after','comparison','wipe','flip','hover','effect'],
+    aos: ['aos','animate','scroll','fade','zoom','data-aos'],
+    publish: ['publish','netlify','github','host','deploy','live','url'],
+    rubric: ['rubric','grade','score','point'],
+    content_req: ['content','minimum','how many','requirement'],
+    design_req: ['design','originality','consistent','cohesive'],
+    function_req: ['function','work','accessible','carousel'],
+    checklist: ['checklist','submit','done','finish','turn in']
+  };
+
+  let topKey = null, topCount = 0;
+  for (const [key, words] of Object.entries(keywordMap)) {
+    const count = words.filter(w => lower.includes(w)).length;
+    if (count > topCount) { topCount = count; topKey = key; }
+  }
+  if (topKey && topCount > 0 && KB[topKey]) return KB[topKey].response();
+
+  return `<h3>🤔 Hmm, I'm not sure about that one.</h3>
+Try rephrasing, or pick a topic from the sidebar on the left. You can also ask me things like:
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('checklist')">What do I need to submit?</span>
+  <span class="chip" onclick="askTopic('gallery')">How do I add projects?</span>
+  <span class="chip" onclick="askTopic('rubric')">How am I graded?</span>
+  <span class="chip" onclick="askTopic('publish')">How do I publish?</span>
+</div>`;
+}
+
+/* ════════════════════════════════════════════════
+   CHAT UI
+   ════════════════════════════════════════════════ */
+const messagesEl = document.getElementById('messages');
+
+function appendMsg(html, role) {
+  const row = document.createElement('div');
+  row.className = `msg-row ${role}`;
+
+  const av = document.createElement('div');
+  av.className = `msg-avatar ${role === 'bot' ? 'bot-av' : 'user-av'}`;
+  av.textContent = role === 'bot' ? '🎨' : '👤';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  if (role === 'bot') bubble.innerHTML = html;
+  else bubble.textContent = html;
+
+  if (role === 'bot') { row.appendChild(av); row.appendChild(bubble); }
+  else { row.appendChild(av); row.appendChild(bubble); }
+
+  messagesEl.appendChild(row);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function showTyping() {
+  const row = document.createElement('div');
+  row.className = 'msg-row bot';
+  row.id = 'typing';
+  const av = document.createElement('div');
+  av.className = 'msg-avatar bot-av'; av.textContent = '🎨';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = '<div class="typing-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  row.appendChild(av); row.appendChild(bubble);
+  messagesEl.appendChild(row);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return row;
+}
+
+function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  autoResize(input);
+  appendMsg(text, 'user');
+
+  const typing = showTyping();
+  setTimeout(() => {
+    typing.remove();
+    const html = findResponse(text);
+    appendMsg(html, 'bot');
+  }, 420 + Math.random() * 280);
+}
+
+function askTopic(key) {
+  const labels = {
+    folder:'Help with folder setup',dreamweaver:'How do I open the template in Dreamweaver?',
+    colors:'How do I change my colors and fonts?',particles:'How do I change the particle background?',
+    personal:'What personal information do I need to add?',gallery:'How do I add my projects to the gallery?',
+    lightbox:'How does the lightbox work?',beforeafter:'How do I set up the Before & After section?',
+    aos:'How do I add scroll animations?',publish:'How do I publish my portfolio?',
+    rubric:'Can you give me a full rubric overview?',content_req:'What are the content requirements?',
+    design_req:'What are the design requirements?',function_req:'What are the functionality requirements?',
+    checklist:'What do I need to complete before submitting?',gallery_animation:'How do I change the gallery animation?'
+  };
+  const label = labels[key] || key;
+  appendMsg(label, 'user');
+  const typing = showTyping();
+  setTimeout(() => {
+    typing.remove();
+    const entry = KB[key];
+    const html = entry ? entry.response() : findResponse(label);
+    appendMsg(html, 'bot');
+  }, 350 + Math.random() * 250);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+/* ── Welcome message ── */
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    appendMsg(`
+<h3>👋 Welcome to the Digital Arts Portfolio Helper!</h3>
+I'm here to answer your questions about the <strong>portfolio guide</strong> and the <strong>grading rubric</strong>. Ask me anything — or click a topic on the left to get started!
+<div class="chip-row">
+  <span class="chip" onclick="askTopic('checklist')">📝 Final Checklist</span>
+  <span class="chip" onclick="askTopic('rubric')">📋 Rubric Overview</span>
+  <span class="chip" onclick="askTopic('gallery')">🖼️ Adding Projects</span>
+  <span class="chip" onclick="askTopic('publish')">🚀 How to Publish</span>
+  <span class="chip" onclick="askTopic('colors')">🎨 Colors & Fonts</span>
+</div>`, 'bot');
+  }, 300);
+});
+</script>
+</body>
+</html>
